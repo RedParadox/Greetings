@@ -1,0 +1,743 @@
+<!doctype html>
+
+<html lang="fr">
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Bonne Année 2027 - Paradox Inc.</title>
+        <meta name="description" content="Une carte de vœux pop-up en 3D à déplier en faisant défiler la page. Bonne année 2027 !">
+        <meta name="theme-color" content="#f2e8d9">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="Bonne Année 2027 - Paradox Inc.">
+        <meta property="og:description" content="Une petite carte pop-up en 3D à déplier, juste pour vous souhaiter le meilleur.">
+        <meta property="og:image" content="https://RedParadox.github.io/Greetings/og-image.jpg">
+        <meta property="og:url" content="https://RedParadox.github.io/Greetings/">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Carte de vœux rouge : Paradox Inc. vous souhaite une bonne année 2027">
+        <meta name="twitter:card" content="summary_large_image">
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ef826d' d='M16 1l3.6 11.4L31 16l-11.4 3.6L16 31l-3.6-11.4L1 16l11.4-3.6z'/%3E%3C/svg%3E">
+        <style>
+            :root { --ink:#283044; --paper:#fff8e9; --coral:#ef826d; --gold:#e8bd68; }
+            * { box-sizing:border-box }
+            html,body { margin:0; background:#f2e8d9; color:var(--ink); font-family:Georgia,serif; }
+            body { overflow-x:hidden; }
+            .overlay{position: fixed; inset: 0; z-index: 1000; background:radial-gradient(circle at 50% 45%,#fffaf0,#e9d8c6 75%)}
+
+            @keyframes rotate360 {from {transform: translate(-50%,-50%) rotate(0deg);} to {transform: translate(-50%,-50%) rotate(360deg);}}
+            .overlay::before{content:''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(430px, 70vw); height: min(430px, 70vw);background: url('./loader.webp')  no-repeat;background-size: cover; background-position: center ; animation: rotate360 10s linear infinite;}
+            .overlay::after{content:'Chargement'; font-weight: 500; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: clamp(3rem, 3.5vw, 7.8rem); font-style: italic;}
+
+            #smooth-wrapper { position:relative; }
+            #smooth-content { position:relative; }
+            .intro { min-height:100vh; display:grid; place-items:center; text-align:center; padding:8vh 8vw; background:radial-gradient(circle at 50% 45%,#fffaf0,#e9d8c6 75%); position: relative; overflow: hidden;}
+
+            .intro-content { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 84vh; width: 100%; position: absolute; top: 0;left: 0; padding: 2em;  padding-bottom: calc(40vw / 0.92);}
+            .intro-img{ width: 40vw; position: absolute; bottom: 16vh; left: 50%; transform: translate(-50%,80%); }
+            .sticky { position:relative; height:100vh; overflow:hidden; margin-top: -70vh; }
+
+            @media (min-aspect-ratio: 1) {
+                .intro-img{ width: 20vw; bottom: 16vh;}
+                .intro-content { height: 84vh; padding-bottom: calc(20vw / 0.92); }
+                .sticky { margin-top: -70vh; }
+            }
+
+            @media (min-aspect-ratio: 1) and (max-height: 750px) {
+                .intro-img{ width: 12vw; bottom: 6vh;}
+                .intro-content { height: 94vh; padding-bottom: calc(12vw / 0.92); }
+                .sticky { margin-top: -50vh; }
+            }
+
+            .eyebrow { font:600 11px/1.4 system-ui,sans-serif; letter-spacing:.25em; text-transform:uppercase; color:#65849c; margin-bottom: 1em;}
+            h1 { font-size:clamp(3rem,8vw,4.8rem); line-height:.9; font-weight:400; margin: 0em 0; letter-spacing:-.055em; }
+            .intro p { max-width:420px; font-size:1rem; line-height:1.6; margin:1.5rem auto; color:#6f6470; }
+            .hint { margin-top:0rem; font:600 10px system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+            .hint span { display:block; font-size:22px; margin-top:12px; animation:bob 1.5s infinite ease-in-out; }
+            @keyframes bob { 50%{transform:translateY(7px)} }
+            .stage { height:500vh; position:relative; pointer-events: none;}
+
+            #scene { width:100%; height:100%; display:block; }
+            .caption { position:absolute; left:7vw; bottom:7vh; pointer-events:none; }
+            .caption strong { display:block; font-weight:400; font-size:clamp(1.7rem,3vw,3rem); }
+            .caption small { font:11px system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; color:#88766e; }
+            .progress { position:absolute; right:7vw; bottom:7vh; font:11px system-ui,sans-serif; letter-spacing:.15em; color:#88766e; }
+            .outro { min-height:100vh; display:grid; place-items:center; text-align:center; padding:10vh 8vw; background:#283044; background:radial-gradient(circle at 50% 45%,#515d7a,#37415a 75%); color:#fff; position: relative;}
+            .outro .eyebrow { color:#ffbc50; }
+            .outro h2 { font-size:clamp(2.5rem,6vw,5.5rem); font-weight:400; line-height:.95; max-width:850px; margin:.4em auto; }
+            .outro p { font:15px/1.8 system-ui,sans-serif; color:#deedf4;  width: max(280px,50%);margin: 0 auto;}
+            .scrollbar { position:fixed; z-index:5; top:0; left:0; height:3px; width:100%; background:#dfcbb5; }
+            .scrollbar i { display:block; height:100%; width:0; background:var(--coral); transform-origin:left; }
+            @media(max-width:600px){ .caption{left:6vw;bottom:5vh}.progress{right:6vw;bottom:5vh}.stage{height:220vh} }
+
+            /* SNOW */
+
+            .snow-stage {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                z-index: 10;
+                pointer-events: none;
+            }
+
+            .flake {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                width: var(--size);
+                animation: fs-fall linear infinite;
+                animation-duration: calc(var(--fall) * var(--speed) * var(--pace, 1));
+                animation-delay: calc(var(--fall) * var(--speed) * var(--pace, 1) * var(--start) * -1);
+            }
+
+            /* the visible flake, which sways on its own clock */
+            .flake::before {
+                content: "";
+                position: absolute;
+                bottom: 100%;
+                left: 0;
+                width: var(--size);
+                height: var(--size);
+                border-radius: 50%;
+                background: #ffffff;
+                opacity: var(--glow, 1);
+                box-shadow: 0 0 4px 1px rgba(96, 132, 184, .8), 0 1px 2px rgba(40, 70, 120, .35);
+                animation: fs-sway ease-in-out infinite alternate;
+                animation-duration: var(--sway);
+                animation-delay: calc(var(--sway) * var(--start) * -2);
+            }
+
+            /* depth: every third flake is far, middle or near */
+            .flake:nth-child(3n+1) { --size: 3px; --glow: .6;  --fall: 15s;   --sway: 4.2s; }
+            .flake:nth-child(3n+2) { --size: 5px; --glow: .85; --fall: 10.5s; --sway: 3.4s; }
+            .flake:nth-child(3n)   { --size: 8px; --glow: 1;   --fall: 7.5s;  --sway: 2.7s; }
+
+            /* ten columns across */
+            .flake:nth-child(10n+1) { left: 3%; }
+            .flake:nth-child(10n+2) { left: 13%; }
+            .flake:nth-child(10n+3) { left: 22%; }
+            .flake:nth-child(10n+4) { left: 32%; }
+            .flake:nth-child(10n+5) { left: 41%; }
+            .flake:nth-child(10n+6) { left: 51%; }
+            .flake:nth-child(10n+7) { left: 60%; }
+            .flake:nth-child(10n+8) { left: 70%; }
+            .flake:nth-child(10n+9) { left: 79%; }
+            .flake:nth-child(10n)   { left: 89%; }
+
+            /* a speed and a small nudge, every fourth flake */
+            .flake:nth-child(4n+1) { --speed: 1; }
+            .flake:nth-child(4n+2) { --speed: 1.17; margin-left: 3%; }
+            .flake:nth-child(4n+3) { --speed: .88;  margin-left: -2%; }
+            .flake:nth-child(4n)   { --speed: 1.08; margin-left: 5%; }
+
+            /* where in its fall each flake starts, every seventh */
+            .flake:nth-child(7n+1) { --start: .05; }
+            .flake:nth-child(7n+2) { --start: .62; }
+            .flake:nth-child(7n+3) { --start: .31; }
+            .flake:nth-child(7n+4) { --start: .87; }
+            .flake:nth-child(7n+5) { --start: .44; }
+            .flake:nth-child(7n+6) { --start: .18; }
+            .flake:nth-child(7n)   { --start: .73; }
+
+            /* fading at both ends hides the clip line when the stage has no edge */
+            @keyframes fs-fall {
+                from { transform: translateY(0); opacity: 0; }
+                10%  { opacity: 1; }
+                88%  { opacity: 1; }
+                to   { transform: translateY(calc(100% + 12px)); opacity: 0; }
+            }
+
+            @keyframes fs-sway {
+                from { transform: translateX(-160%); }
+                to   { transform: translateX(160%); }
+            }
+
+            /* paused, not removed, so the snow stays on the stage */
+            @media (prefers-reduced-motion: reduce) {
+                .flake,
+                .flake::before { animation-play-state: paused; }
+            }
+
+            .btn-container{width: 100%; display: flex; align-items: center; justify-content: center; margin-top: 35px;}
+            .btn-container img{width: clamp(100px,70vw,300px); height: auto;}
+
+            .btn{
+                appearance: none;
+                user-select: none;
+                cursor: pointer;
+                position: relative;
+                z-index: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                max-width: 100%;
+                height:60px;
+                line-height: 60px;
+                font-size: 18px;
+                font-family: system-ui,sans-serif;
+                font-weight: 500;
+                text-transform: uppercase;
+                color: #fff;
+                box-shadow: transparent 0px 5px 9px;
+                text-decoration: none;
+                white-space: nowrap;
+                overflow: hidden;
+                padding: 0px 22px;
+                border: 2px solid #fff;
+                border-radius: 4px;
+                background: transparent;
+                transition: opacity, top 0.6s, transform 0.8s;
+            }
+
+            .btn em{
+                z-index: 15;
+                position: relative;
+                display: flex;
+                align-items: center;
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+                color: rgb(255, 255, 255);
+                font-style: italic;
+                white-space: nowrap;
+                transition: color 0.5s;
+            }
+
+            .btn::after{
+                content: "";
+                position: absolute;
+                top: 100%;
+                left: 20%;
+                width: calc(800% + 8px);
+                height: 150%;
+                padding-top: calc(800% + 8px);
+                opacity: 0;
+                z-index: -1;
+                backface-visibility: hidden;
+                transform: translate(-32%, 0px) rotate(-17deg) translate3d(0px, 0px, 0px);
+                outline: transparent solid 1px;
+                transition: opacity 0.6s, top 0.3s, transform 0.3s;
+                background: currentcolor;
+            }
+
+            .btn:hover em,
+            .btn:focus-visible em{
+                color: #37415a;
+            }
+
+            .btn:hover::after,
+            .btn:focus-visible::after{
+                opacity: 1;
+                top: 0px;
+                transform: translate(-50%, 0px) rotate(0deg) translate3d(0px, 0px, 0px);
+                transition: opacity, top 0.6s, transform 0.8s;
+            }
+
+
+        </style>
+    </head>
+
+    <body>
+        <div class="overlay" role="status" aria-label="Chargement de la carte"></div>
+        <div class="scrollbar"><i id="bar"></i></div>
+        <div id="smooth-wrapper">
+            <main id="smooth-content">
+                <section class="intro">
+                    <div class="intro-content">
+                        <div class="eyebrow">Une petite surprise à déplier</div>
+                        <h1>Un vœu<br><em>en volume.</em></h1>
+                        <p>Faites défiler doucement la page pour ouvrir cette carte. Continuez, et découvrez notre petit théâtre.</p>
+                        <div class="hint">Défiler pour découvrir <span>↓</span></div>
+                    </div>
+                    <img class="intro-img" src="./da-greetings-shadow.webp" alt="">
+                </section>
+                <section class="stage" id="experience">
+                    <div class="sticky">
+                        <canvas id="scene" role="img" aria-label="Une carte de vœux pop-up en 3D s'ouvre : un bonhomme de neige et des personnages en luge se déplient sur un décor enneigé."></canvas>
+                        <div class="caption"><small>La carte pop-up</small><strong id="caption">Une carte, une surprise…</strong></div>
+                        <div class="progress" id="percent">00%</div>
+                    </div>
+                </section>
+                <section class="outro">
+                    <div>
+                        <div class="eyebrow">Et voilà,</div>
+                        <h2>Que la joie<br><em>prenne forme.</em></h2>
+                        <p>Une petite scène, juste pour vous souhaiter le meilleur. <br>Vous voulez votre propre carte personnalisée à envoyer ? Vous avez un projet à nous confier ? Ou peut-être juste besoin d'un renseignement ?</p>
+                        <div class="btn-container">
+                            <a href="https://bio.link/jblr" class="btn"><em>Ça se passe par ici !</em></a>
+                        </div>
+                        <div class="btn-container">
+                            <a href="https://bio.link/jblr"><img src="./logo.webp" alt="Paradox Inc. – Développeur web, visual designer" width="499" height="98"></a>
+                        </div>
+                    </div>
+
+                    <div class="snow-stage" aria-hidden="true">
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                        <span class="flake"></span>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <script>
+            // Filet de sécurité : si la scène 3D ne démarre pas (CDN injoignable, WebGL absent,
+            // connexion très lente), on ne laisse pas le visiteur bloqué sur « Chargement ».
+            window.__loadFallback = setTimeout(() => {
+                if (typeof window.__revealScene === 'function') {
+                    window.__revealScene();
+                    return;
+                }
+                const overlay = document.querySelector('.overlay');
+                overlay.style.transition = 'opacity 1s';
+                overlay.style.opacity = '0';
+                overlay.style.pointerEvents = 'none';
+            }, 12000);
+        </script>
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                    "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
+                    "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
+                    "marchingsquares": "https://cdn.jsdelivr.net/npm/marchingsquares@1.3.3/+esm"
+                }
+            }
+        </script>
+        <script type="module">
+            import * as THREE from 'three';
+            import gsap from 'gsap';
+            import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
+            import { ScrollSmoother } from 'gsap/ScrollSmoother.js';
+            import { isoContours } from 'marchingsquares';
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            /* ---------- Chargement ---------- */
+
+            let pendingImages = 0;
+            let sceneBuilt = false;
+            let introStarted = false;
+
+            const loadingManager = new THREE.LoadingManager();
+            loadingManager.onProgress = () => invalidate();
+            loadingManager.onLoad = () => checkSceneLoaded();
+
+            /* ---------- Défilement ---------- */
+
+            // ScrollSmoother adoucit le défilement natif ; ScrollTrigger pilote la scène.
+            gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+            ScrollSmoother.create({
+                wrapper: '#smooth-wrapper',
+                content: '#smooth-content',
+                smooth: reduceMotion ? 0 : 1.15,
+                smoothTouch: 0.1
+            });
+
+            /* ---------- Rendu ---------- */
+
+            const canvas = document.querySelector('#scene');
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+            renderer.setClearColor(0x000000, 0);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
+            camera.position.set(0, 6.7, 10.8);
+            camera.lookAt(0, 1.0, 0);
+
+            // La scène ne bouge qu'au défilement : on ne la redessine que lorsqu'elle a changé,
+            // au lieu de 60 fois par seconde en permanence (économie de batterie sur mobile).
+            let needsRender = true;
+            function invalidate() { needsRender = true; }
+            gsap.ticker.add(() => {
+                if (!needsRender) return;
+                needsRender = false;
+                renderer.render(scene, camera);
+            });
+
+            /* ---------- Lumières ---------- */
+
+            scene.add(new THREE.HemisphereLight(0xd5d5d5, 0xd5d5d5, 2.5));
+
+            const key = new THREE.DirectionalLight(0xffffff, 1.5);
+            key.position.set(-4, 4, 5);
+            key.target.position.set(-1, 1, 0);
+            key.castShadow = true;
+            key.shadow.mapSize.set(2048, 2048);
+            scene.add(key.target);
+            scene.add(key);
+
+            const fill = new THREE.PointLight(0xffb98f, 35, 18);
+            fill.position.set(4, 4, 3);
+            scene.add(fill);
+
+            /* ---------- Sol et carte ---------- */
+
+            const mat = (color, roughness = .8) => new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide });
+
+            // Sol invisible qui ne reçoit que l'ombre de la carte.
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(200, 200),
+                new THREE.ShadowMaterial({ opacity: 0.3 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = -.52;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const card = new THREE.Group();
+            // Inclinaison générale pour une lecture agréable en perspective.
+            card.rotation.x = -.04;
+            card.position.y = -.02;
+            scene.add(card);
+
+            const textureLoader = new THREE.TextureLoader(loadingManager);
+            function loadTexture(url) {
+                const texture = textureLoader.load(url);
+                // Les images sont en sRGB : sans ça, three.js les traite comme linéaires et les éclaircit.
+                texture.colorSpace = THREE.SRGBColorSpace;
+                return texture;
+            }
+
+            // Ordre des faces d'une BoxGeometry : +x, -x, +y (dessus), -y (dessous), +z, -z.
+            function boxMaterials(edgeColor, top, bottom) {
+                const edge = new THREE.MeshStandardMaterial({ color: edgeColor });
+                return [edge, edge, top, bottom ?? edge, edge, edge];
+            }
+
+            const baseMaterials = boxMaterials(
+                0xcebd9f,
+                new THREE.MeshStandardMaterial({ map: loadTexture('./floor.webp'), roughness: 0 })
+            );
+            const coverMaterials = boxMaterials(
+                0x561010,
+                new THREE.MeshStandardMaterial({ map: loadTexture('./cover.webp') }),
+                new THREE.MeshStandardMaterial({ map: loadTexture('./cover-verso.webp') })
+            );
+
+            function slab(w, h, d, material, x, y, z, parent = card) {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+                m.position.set(x, y, z);
+                m.castShadow = true;
+                m.receiveShadow = true;
+                parent.add(m);
+                return m; 
+            }
+
+            // Base de la carte, posée à plat.
+            slab(5, 0.03, 4, baseMaterials, 0, -0.025, 0);
+
+            // Couverture, qui s'ouvre en pivotant sur sa tranche arrière.
+            const coverPivot = new THREE.Group();
+            coverPivot.position.set(0, 0, -2);
+            card.add(coverPivot);
+            slab(5, .04, 4, coverMaterials, 0, 0.025, 2, coverPivot);
+
+            // Petites étoiles décoratives posées sur la base.
+            function starShape(outer = .16, inner = .07, points = 5) {
+                const shape = new THREE.Shape();
+                for (let i = 0; i < points * 2; i++) {
+                    const angle = i * Math.PI / points - Math.PI / 2;
+                    const r = i % 2 ? inner : outer;
+                    const px = Math.cos(angle) * r;
+                    const py = Math.sin(angle) * r;
+                    if (i === 0) shape.moveTo(px, py); else shape.lineTo(px, py);
+                }
+                shape.closePath();
+                return shape;
+            }
+
+            function star(x, z, color) {
+                const s = new THREE.Mesh(new THREE.ShapeGeometry(starShape()), mat(color));
+                s.rotation.x = -Math.PI / 2;
+                s.position.set(x, .005, z);
+                card.add(s);
+            }
+            star(-1.8, -1, '#e7b85f');
+            star(.9, -1.1, '#df8b7b');
+            star(1.9, 1, '#8eb9a8');
+
+            /* ---------- Personnages pop-up ---------- */
+
+            // Découpe un PNG transparent en volume : on suit le contour de sa partie opaque,
+            // on l'extrude, puis on plaque l'image dessus.
+            // `pivot` sert au dépliage (rotation x), `subpivot` à une articulation (le bras).
+            function makeCharacter(x, z, source, { scale = 0.0012, joint = { x: 0, y: 0, z: 0 }, offset = { x: 0, y: 0, z: 0 } } = {}) {
+                const pivot = new THREE.Group();
+                pivot.position.set(x, -.0016, z);
+
+                const subpivot = new THREE.Group();
+                subpivot.position.set(joint.x, joint.y, joint.z);
+                pivot.add(subpivot);
+                card.add(pivot);
+
+                pendingImages++;
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.src = source;
+
+                img.onload = () => {
+                    const canvasImg = document.createElement('canvas');
+                    const ctx = canvasImg.getContext('2d', { willReadFrequently: true });
+                    canvasImg.width = img.width;
+                    canvasImg.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+
+                    const pixels = ctx.getImageData(0, 0, img.width, img.height).data;
+                    const alphaThreshold = 128;
+
+                    // Grille de transparence, sous-échantillonnée : un pixel sur `step`.
+                    // Le contour ne sert qu'à découper le volume (la texture garde sa pleine
+                    // résolution), donc ~500 cases de côté suffisent et évitent des millions de cases.
+                    const MAX_GRID = 500;
+                    const step = Math.max(1, Math.ceil(Math.max(img.width, img.height) / MAX_GRID));
+                    const grid = [];
+                    for (let y = 0; y < img.height; y += step) {
+                        const row = [];
+                        for (let x = 0; x < img.width; x += step) {
+                            row.push(pixels[(y * img.width + x) * 4 + 3] > alphaThreshold ? 1 : 0);
+                        }
+                        grid.push(row);
+                    }
+
+                    // Le plus grand contour trouvé est la silhouette du personnage.
+                    const contours = isoContours(grid, 0.5);
+                    if (!contours || contours.length === 0) {
+                        console.error(`Aucun contour détecté dans ${source}`);
+                        pendingImages--;
+                        checkSceneLoaded();
+                        return;
+                    }
+                    const contour = contours.sort((a, b) => b.length - a.length)[0];
+
+                    const shape = new THREE.Shape();
+                    contour.forEach(([cx, cy], i) => {
+                        // On revient en coordonnées pixels de l'image d'origine, centrées.
+                        const px = cx * step - img.width / 2;
+                        const py = img.height / 2 - cy * step;
+                        if (i === 0) shape.moveTo(px, py); else shape.lineTo(px, py);
+                    });
+                    shape.closePath();
+
+                    const geometry = new THREE.ExtrudeGeometry(shape, { depth: 10.8, bevelEnabled: false });
+
+                    // UV calées sur les coordonnées de l'image, pour que la texture tombe pile sur la forme.
+                    const positions = geometry.attributes.position;
+                    const uvs = geometry.attributes.uv;
+                    for (let i = 0; i < positions.count; i++) {
+                        uvs.setXY(
+                            i,
+                            (positions.getX(i) + img.width / 2) / img.width,
+                            (positions.getY(i) + img.height / 2) / img.height
+                        );
+                    }
+                    uvs.needsUpdate = true;
+
+                    // Origine au milieu du pied du personnage, pour qu'il se déplie depuis la carte.
+                    geometry.computeBoundingBox();
+                    const box = geometry.boundingBox;
+                    geometry.translate(
+                        -(box.min.x + box.max.x) / 2,
+                        -box.min.y,
+                        -(box.min.z + box.max.z) / 2
+                    );
+
+                    const texture = new THREE.CanvasTexture(canvasImg);
+                    texture.colorSpace = THREE.SRGBColorSpace;
+
+                    const imageMaterial = new THREE.MeshStandardMaterial({
+                        map: texture,
+                        alphaTest: 0.05,
+                        side: THREE.DoubleSide
+                    });
+                    // Tranche de l'extrusion, couleur carton.
+                    const sideMaterial = new THREE.MeshStandardMaterial({ color: 0xe4d3b9 });
+
+                    const mesh = new THREE.Mesh(geometry, [imageMaterial, sideMaterial]);
+                    mesh.scale.setScalar(scale);
+                    mesh.position.set(offset.x, 0.08 + offset.y, offset.z);
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+                    subpivot.add(mesh);
+
+                    invalidate();
+                    pendingImages--;
+                    checkSceneLoaded();
+                };
+
+                img.onerror = () => {
+                    console.error(`Impossible de charger ${source}`);
+                    pendingImages--;
+                    checkSceneLoaded();
+                };
+
+                return { pivot, subpivot };
+            }
+
+            const characters = {
+                slider: makeCharacter(-1.25, -0.15, './da-slide.webp'),
+                snowman: makeCharacter(-0.15, 0.15, './da-snowman.webp', { scale: 0.00095 }),
+                launchArm: makeCharacter(-0.42, 1.42, './da-launch-arm.webp', {
+                    joint: { x: 1.17, y: 1, z: 0 },
+                    offset: { x: -0.17, y: -0.17, z: 0 }
+                }),
+                launchMain: makeCharacter(1.35, 1.52, './da-launch-main.webp'),
+                impact: makeCharacter(-1.25, 1.45, './da-impact.webp')
+            };
+            sceneBuilt = true;
+            checkSceneLoaded();
+
+            // Parcours de la luge sur la carte.
+            const SLIDE_SCALE = 0.65;
+            const slideCurve = new THREE.CatmullRomCurve3([
+                [-2.79854, -0.86069],
+                [ 1.91412, -1.24923],
+                [ 3.34235, -0.65659],
+                [ 1.97114,  0.67493],
+                [-2.63164,  0.80554],
+                [-3.55533,  1.45595],
+                [-2.67714,  2.41846],
+                [ 2.0278,   2.81082]
+            ].map(([x, z]) => new THREE.Vector3(x * SLIDE_SCALE, 0, z * SLIDE_SCALE)));
+
+            /* ---------- Taille ---------- */
+
+            function resize() {
+                const w = canvas.clientWidth, h = canvas.clientHeight;
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+
+                const BASE_WIDTH = 1440;
+                const scale = (w / h > 1 && h < 700) ? 1.2  : THREE.MathUtils.clamp(window.innerWidth / BASE_WIDTH, 0.68, 1);
+                card.scale.setScalar(scale);
+                invalidate();
+            }
+            new ResizeObserver(resize).observe(canvas);
+            resize();
+
+            /* ---------- Animation au défilement ---------- */
+
+            const UNFOLD = -Math.PI / 2 + 0.01; // personnage couché à plat sur la carte
+
+            const timeline = gsap.timeline({
+                scrollTrigger: {
+                    trigger: '#experience', start: 'top top', end: 'bottom bottom', scrub: 1.15,
+                    pin: '.sticky', pinSpacing: false
+                },
+                onUpdate: invalidate
+            });
+
+            timeline.fromTo(card.rotation, { x: 1, z: 0, y: 0 }, { x: -0.25, z: -.095, y: -0.5, duration: 1, ease: 'sine.inOut' }, 0);
+            timeline.fromTo(card.rotation, { x: -0.25, z: -.095, y: -0.5 }, { x: 0, z: 0, y: 0, duration: 1, ease: 'sine.inOut' }, 1);
+            timeline.to(card.rotation, { x: -0.35, z: 0, y: 0, duration: 1, ease: 'sine.inOut' }, 2);
+            timeline.to(coverPivot.rotation, { x: -Math.PI * .88, duration: 1, ease: 'back.out' }, 1);
+            timeline.from(characters.slider.pivot.rotation,     { x: UNFOLD, duration: .72, ease: 'back.out' }, 1.32);
+            timeline.from(characters.snowman.pivot.rotation,    { x: UNFOLD, duration: .8,  ease: 'back.out' }, 1.5);
+            timeline.from(characters.launchArm.pivot.rotation,  { x: UNFOLD, duration: .62, ease: 'back.out' }, 1.98);
+            timeline.from(characters.launchMain.pivot.rotation, { x: UNFOLD, duration: .62, ease: 'back.out' }, 1.98);
+            timeline.fromTo(characters.launchArm.subpivot.rotation, { z: -Math.PI / 2.7 }, { z: Math.PI / 1.15, duration: 1.2, ease: 'none' }, 2.63);
+            timeline.from(characters.impact.pivot.rotation,     { x: UNFOLD, duration: .72, ease: 'back.out' }, 2.78);
+            timeline.to({}, { duration: 0.25 }, 3.5);
+
+            // Suit la courbe et s'oriente dans le sens de la marche.
+            const slideProgress = { value: 0 };
+            timeline.to(slideProgress, {
+                value: 1,
+                duration: 3,
+                ease: 'none',
+                onUpdate: () => {
+                    const t = slideProgress.value;
+                    const pivot = characters.slider.pivot;
+                    pivot.position.copy(slideCurve.getPointAt(t));
+                    const tangent = slideCurve.getTangentAt(t);
+                    pivot.rotation.y = Math.atan2(tangent.x, tangent.z) - Math.PI / 1.9;
+                }
+            }, 1.8);
+
+            /* ---------- Légende et progression ---------- */
+
+            const captions = [
+                { p: 0,   t: 'Une carte, une surprise…' },
+                { p: .35, t: 'Les premières formes se soulèvent' },
+                { p: .72, t: 'Un petit monde prend vie' },
+                { p: .96, t: 'Et vive la glisse !' }
+            ];
+            const percentEl = document.querySelector('#percent');
+            const barEl = document.querySelector('#bar');
+            const captionEl = document.querySelector('#caption');
+            let currentCaption = 0;
+
+            ScrollTrigger.create({
+                trigger: '#experience', start: 'top top', end: 'bottom bottom', scrub: true,
+                onUpdate: ({ progress: p }) => {
+                    percentEl.textContent = Math.round(p * 100).toString().padStart(2, '0') + '%';
+                    barEl.style.width = (p * 100) + '%';
+                    const index = captions.findLastIndex(c => p >= c.p);
+                    if (index !== currentCaption) {
+                        currentCaption = index;
+                        captionEl.textContent = captions[index].t;
+                    }
+                }
+            });
+
+            /* ---------- Intro ---------- */
+
+            const timelineStart = gsap.timeline({ paused: true });
+            timelineStart.to('.overlay', { opacity: 0, pointerEvents: 'none', duration: 1.5, ease: 'sine.out' }, 0);
+            timelineStart.from('.sticky', { opacity: 0, duration: 1, ease: 'sine.out' }, 1);
+            timelineStart.from('.intro-content', { y: -70, opacity: 0, duration: 1.5, ease: 'power4.out' }, 1);
+            timelineStart.from('.intro-img', { opacity: 0, duration: 1.5, ease: 'bounce.out' }, 1.5);
+            timelineStart.to('.intro-img', { y: 0, duration: 1.5, ease: 'bounce.out' }, 2);
+
+            function revealScene() {
+                if (introStarted) return;
+                introStarted = true;
+                clearTimeout(window.__loadFallback);
+                timelineStart.play(0);
+            }
+            window.__revealScene = revealScene;
+
+            function checkSceneLoaded() {
+                if (sceneBuilt && pendingImages === 0 && loadingManager.itemsLoaded === loadingManager.itemsTotal) {
+                    revealScene();
+                }
+            }
+        </script>
+    </body>
+</html>
