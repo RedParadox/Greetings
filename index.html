@@ -218,6 +218,7 @@
                 font-style: italic;
                 white-space: nowrap;
                 transition: color 0.5s;
+                font-weight: bold;
             }
 
             .btn::after{
@@ -374,8 +375,8 @@
             ScrollSmoother.create({
                 wrapper: '#smooth-wrapper',
                 content: '#smooth-content',
-                smooth: reduceMotion ? 0 : 1.15,
-                smoothTouch: 0.1
+                smooth: reduceMotion ? 0 : 1.35,
+                smoothTouch: 2.5
             });
 
             /* ---------- Rendu ---------- */
@@ -667,6 +668,7 @@
 
             const UNFOLD = -Math.PI / 2 + 0.01; // personnage couché à plat sur la carte
 
+            const captionProgress = document.querySelectorAll('.caption, .progress')
             const timeline = gsap.timeline({
                 scrollTrigger: {
                     trigger: '#experience', start: 'top top', end: 'bottom bottom', scrub: 1.15,
@@ -685,7 +687,7 @@
             timeline.from(characters.launchMain.pivot.rotation, { x: UNFOLD, duration: .62, ease: 'back.out' }, 1.98);
             timeline.fromTo(characters.launchArm.subpivot.rotation, { z: -Math.PI / 2.7 }, { z: Math.PI / 1.15, duration: 1.2, ease: 'none' }, 2.63);
             timeline.from(characters.impact.pivot.rotation,     { x: UNFOLD, duration: .72, ease: 'back.out' }, 2.78);
-            timeline.to({}, { duration: 0.25 }, 3.5);
+            timeline.to(captionProgress, { opacity: 0, duration: 0.75 }, 5);
 
             // Suit la courbe et s'oriente dans le sens de la marche.
             const slideProgress = { value: 0 };
@@ -706,9 +708,9 @@
 
             const captions = [
                 { p: 0,   t: 'Une carte, une surprise…' },
-                { p: .35, t: 'Les premières formes se soulèvent' },
-                { p: .72, t: 'Un petit monde prend vie' },
-                { p: .96, t: 'Et vive la glisse !' }
+                { p: .15, t: 'Les premières formes se soulèvent' },
+                { p: .32, t: 'Un petit monde prend vie' },
+                { p: .66, t: 'Et vive la glisse !' }
             ];
             const percentEl = document.querySelector('#percent');
             const barEl = document.querySelector('#bar');
